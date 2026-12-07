@@ -1,0 +1,104 @@
+{
+  "format": "steel-cnn-f32-v1",
+  "size": 96,
+  "labels": [
+    "crazing",
+    "inclusion",
+    "patches",
+    "pitted_surface",
+    "rolled-in_scale",
+    "scratches"
+  ],
+  "layers": [
+    {
+      "inChannels": 1,
+      "outChannels": 16,
+      "weight": {
+        "offset": 0,
+        "length": 144
+      },
+      "bias": {
+        "offset": 144,
+        "length": 16
+      },
+      "pool": false
+    },
+    {
+      "inChannels": 16,
+      "outChannels": 16,
+      "weight": {
+        "offset": 160,
+        "length": 2304
+      },
+      "bias": {
+        "offset": 2464,
+        "length": 16
+      },
+      "pool": true
+    },
+    {
+      "inChannels": 16,
+      "outChannels": 32,
+      "weight": {
+        "offset": 2480,
+        "length": 4608
+      },
+      "bias": {
+        "offset": 7088,
+        "length": 32
+      },
+      "pool": false
+    },
+    {
+      "inChannels": 32,
+      "outChannels": 32,
+      "weight": {
+        "offset": 7120,
+        "length": 9216
+      },
+      "bias": {
+        "offset": 16336,
+        "length": 32
+      },
+      "pool": true
+    },
+    {
+      "inChannels": 32,
+      "outChannels": 64,
+      "weight": {
+        "offset": 16368,
+        "length": 18432
+      },
+      "bias": {
+        "offset": 34800,
+        "length": 64
+      },
+      "pool": false
+    },
+    {
+      "inChannels": 64,
+      "outChannels": 64,
+      "weight": {
+        "offset": 34864,
+        "length": 36864
+      },
+      "bias": {
+        "offset": 71728,
+        "length": 64
+      },
+      "pool": true
+    }
+  ],
+  "linear": {
+    "weight": {
+      "offset": 71792,
+      "length": 1920
+    },
+    "bias": {
+      "offset": 73712,
+      "length": 6
+    }
+  },
+  "checkpointSHA256": "ae85291e5719f68e6f62f6535cb4c58b8613ff945d84d625aef0c433de2cf9bc",
+  "weightsSHA256": "0f9507d60efea2f04f8aa1208f736b68aca18b2c17a83cbabea09234d131ff71"
+}
