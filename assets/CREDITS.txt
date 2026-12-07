@@ -1,7 +1,7 @@
 X-SDD example photos
 
 4001.jpg is X-SDD/datas/surface scratch/4001.jpg.
-1001.jpg is X-SDD/datas/slag inclusion/1001.jpg.
+6163.jpg is X-SDD/datas/finishing roll printing/6163.jpg.
 Both files are unmodified copies of the authors' files.
 
 Xinglong Feng, Xianwen Gao and Ling Luo, "X-SDD: A New Benchmark for Hot Rolled Steel Strip Surface Defects Detection", Symmetry 13(4), 706 (2021).

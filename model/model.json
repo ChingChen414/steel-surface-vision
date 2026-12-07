@@ -7,7 +7,12 @@
     "patches",
     "pitted_surface",
     "rolled-in_scale",
-    "scratches"
+    "scratches",
+    "finishing_roll_printing",
+    "iron_sheet_ash",
+    "oxide_scale_plate_system",
+    "oxide_scale_temperature_system",
+    "red_iron"
   ],
   "layers": [
     {
@@ -92,13 +97,13 @@
   "linear": {
     "weight": {
       "offset": 71792,
-      "length": 1920
+      "length": 3520
     },
     "bias": {
-      "offset": 73712,
-      "length": 6
+      "offset": 75312,
+      "length": 11
     }
   },
-  "checkpointSHA256": "ae85291e5719f68e6f62f6535cb4c58b8613ff945d84d625aef0c433de2cf9bc",
-  "weightsSHA256": "0f9507d60efea2f04f8aa1208f736b68aca18b2c17a83cbabea09234d131ff71"
+  "checkpointSHA256": "fb4d9095ca8f7086697e23bd8060ceb1886b2abb57b86a7bed5c935d14d35179",
+  "weightsSHA256": "66af288a231f6e5871160a48c5c6b5051a16f85a85164ca48d3001d6e2cc019d"
 }

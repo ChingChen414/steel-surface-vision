@@ -1,188 +1,177 @@
-const $ = (id) => document.getElementById(id);
-const classes = {
-  crazing: [["龟裂", "钢面上可见网状或分支状的细小裂纹。"], ["Crazing", "Fine branching cracks can form a network on the surface."]],
-  inclusion: [["夹杂", "异物夹杂可能呈细长的深色斑痕。"], ["Inclusion", "Embedded material can appear as narrow dark marks."]],
-  patches: [["斑块", "局部不规则区域的外观与周围钢面不同。"], ["Patches", "Irregular areas differ in appearance from the surrounding surface."]],
-  pitted_surface: [["麻点", "表面可见密集的小凹坑或点状纹理。"], ["Pitted surface", "Small pits can form a dotted surface texture."]],
-  "rolled-in_scale": [["轧入氧化皮", "轧制过程中压入表面的氧化皮可能形成粗糙斑痕。"], ["Rolled-in scale", "Oxide pressed into the steel during rolling can leave rough marks."]],
-  scratches: [["划痕", "表面可见细长的线状擦痕。"], ["Scratches", "Elongated linear marks can follow the direction of abrasion."]],
-};
-const copy = {
-  title: ["钢材表面缺陷识别", "Steel defect inspection"],
-  intro: ["上传一张钢材表面近照，让卷积神经网络识别图中的缺陷类型。", "Upload a close-up of a steel surface to classify the visible defect."],
-  local: ["在浏览器中运行", "Runs on your device"],
-  input: ["输入图片", "Input image"], upload: ["上传照片", "Upload photo"],
-  drop: ["松开以载入图片", "Drop to open image"], formats: ["可拖入 JPG、PNG、WebP · 最大 15 MB", "Drop a JPG, PNG or WebP · up to 15 MB"],
-  samples: ["示例图片", "Examples"], sample1: ["照片 A", "Photo A"], sample2: ["照片 B", "Photo B"],
-  analyze: ["分析图片", "Analyze image"], working: ["正在分析…", "Analyzing…"], again: ["重新分析", "Analyze again"],
-  output: ["识别结果", "Inspection result"], waiting: ["等待分析", "Ready to inspect"],
-  waitingDesc: ["选择照片后点击「分析图片」，查看模型对六种缺陷的评分。", "Select a photo and choose Analyze image to see the scores for all six defect types."],
-  loadingTitle: ["正在读取纹理特征", "Reading surface features"], loadingDesc: ["模型正在本机处理图片。", "The model is processing the image on this device."],
-  topLabel: ["模型首选类别", "Top prediction"], allScores: ["六类模型得分", "Scores across six classes"],
-  guide: ["如何拍摄和解读结果", "Photo and score guide"],
-  guide1: ["尽量让单一缺陷占据画面主体，并保持对焦清晰。图库中的输入是钢带表面的局部近照。", "Use a focused close-up with one main defect filling the frame. The training images show small regions of a steel strip."],
-  guide2: ["分类器会从六个已知类别中选择。高分表示模型偏向该类别；正常钢板、陌生缺陷和同时含多类缺陷的照片需要另行判断。", "The classifier selects among six known defects. A higher score means greater model preference. Healthy steel, unfamiliar defects and photos with multiple defect types require separate assessment."],
-  guide3: ["在 X-SDD 留出的 27 张钢带划痕近照中，模型全部识别正确。在独立的 MVTec 金属螺母样本中，23 张带划痕的照片均未被识别为划痕，说明换一种工件仍可能漏判。", "The model recognized scratches in all 27 held-out X-SDD scratch photos. On 23 independent MVTec photos of scratched metal nuts, it missed every scratch. Performance can change on a different part."],
-  sources: ["模型、图片与隐私", "Model, images and privacy"],
-  privacy: ["照片只在当前浏览器内解码和分析。模型在本地读取像素，刷新页面便会清除本次选择。", "Your photo is decoded and analyzed in this browser. The model reads the pixels locally. Reloading the page clears your selection."],
-  sourceCopy: ["模型使用 NEU 钢材缺陷图片和 X-SDD 的部分图片训练。两张示例照片取自 Feng、Gao 和 Luo 的 X-SDD 数据集，保留了原始文件。", "The model was trained on NEU images and a subset of X-SDD. The two sample photos are original files from the X-SDD dataset by Feng, Gao and Luo."],
-  credits: ["图片来源与许可", "Photo credits and license"], footer: ["4AI3 · 钢材表面视觉检测项目", "4AI3 · Steel surface inspection project"],
-  alt: ["待分析的钢材表面照片", "Steel surface photograph selected for analysis"],
-  source: ["X-SDD 示例", "X-SDD example"], badType: ["请选择 JPG、PNG 或 WebP 图片。", "Choose a JPG, PNG or WebP image."],
-  badSize: ["图片超过 15 MB，请缩小后再试。", "Choose an image smaller than 15 MB."],
-  badPixels: ["图片尺寸超过 3200 万像素，请先裁剪或缩小。", "Crop or resize images larger than 32 megapixels."],
-  badFile: ["无法读取这张图片，请尝试其他 JPG、PNG 或 WebP 文件。", "This image could not be decoded. Try another JPG, PNG or WebP."],
-  runError: ["模型加载或推理失败。请刷新页面后重试，或换用较新的浏览器。", "The model could not finish this analysis. Reload the page and try again in a current browser."],
+import { predictImage } from "./inference.js";
+
+const el = id => document.getElementById(id);
+const samples = Array.from(document.querySelectorAll("[data-sample]"));
+const classNames = {
+  crazing: "Crazing",
+  inclusion: "Inclusion",
+  patches: "Patches",
+  pitted_surface: "Pitted surface",
+  "rolled-in_scale": "Rolled-in scale",
+  scratches: "Scratches",
+  finishing_roll_printing: "Finishing roll imprint",
+  iron_sheet_ash: "Iron sheet ash",
+  oxide_scale_plate_system: "Plate-system oxide scale",
+  oxide_scale_temperature_system: "Temperature-system oxide scale",
+  red_iron: "Red iron scale",
 };
 
-let language = navigator.language.toLowerCase().startsWith("zh") ? 0 : 1;
-try {
-  const saved = localStorage.getItem("steel-vision-language");
-  if (["0", "1"].includes(saved)) language = Number(saved);
-} catch { /* Language switching also works without storage. */ }
-const t = (key) => copy[key][language];
-let activeImage = null;
-let filename = "";
-let exampleIndex = null;
-let activeUrl = null;
-let result = null;
-let busy = false;
-let loading = false;
-let sequence = 0;
-let errorKey = null;
+let selection;
+let revision = 0;
+let working = false;
 
-function renderScores() {
-  if (!result) return;
-  const ranked = Object.entries(result.scores).sort((a, b) => b[1] - a[1]);
-  const [label, desc] = classes[result.prediction][language];
-  $("top-class").textContent = label;
-  $("class-desc").textContent = desc;
-  const items = ranked.map(([key, score]) => {
-    const item = document.createElement("li");
-    item.className = "score-row";
-    const name = document.createElement("b");
-    name.textContent = classes[key][language][0];
-    const track = document.createElement("span");
-    track.className = "track";
-    track.setAttribute("aria-hidden", "true");
-    const fill = document.createElement("span");
-    fill.className = "fill";
-    fill.style.width = (score * 100) + "%";
-    track.append(fill);
-    const value = document.createElement("output");
-    value.textContent = (score * 100).toFixed(2) + "%";
-    item.append(name, track, value);
-    return item;
-  });
-  $("scores").replaceChildren(...items);
+function reportError(message) {
+  el("error").textContent = message;
+  el("error").hidden = !message;
 }
 
-function render() {
-  document.documentElement.lang = language === 0 ? "zh-CN" : "en";
-  document.title = "Steel Vision · " + t("title");
-  for (const el of document.querySelectorAll("[data-i]")) el.textContent = t(el.dataset.i);
-  $("preview").alt = t("alt");
-  $("en").setAttribute("aria-pressed", String(language === 1));
-  $("zh").setAttribute("aria-pressed", String(language === 0));
-  $("analyze").disabled = busy || loading || !activeImage;
-  $("analyze-label").textContent = t(busy ? "working" : result ? "again" : "analyze");
-  $("source-name").textContent = exampleIndex === null ? filename : t("source") + " · " + filename;
-  $("error").hidden = !errorKey;
-  $("error").textContent = errorKey ? t(errorKey) : "";
-  $("waiting").hidden = Boolean(result);
-  $("results").hidden = !result;
-  $("waiting-title").textContent = t(busy ? "loadingTitle" : "waiting");
-  $("waiting-desc").textContent = t(busy ? "loadingDesc" : "waitingDesc");
-  document.querySelector(".output-panel").setAttribute("aria-busy", String(busy));
-  for (const sample of document.querySelectorAll("[data-sample]")) sample.setAttribute("aria-pressed", String(Number(sample.dataset.sample) === exampleIndex));
-  renderScores();
+function waiting(title, message) {
+  el("results").hidden = true;
+  el("waiting").hidden = false;
+  el("waiting-title").textContent = title;
+  el("waiting-desc").textContent = message;
 }
 
-function switchLanguage(next) {
-  language = next;
-  try { localStorage.setItem("steel-vision-language", String(next)); } catch { /* Optional. */ }
-  render();
+function clearSelection() {
+  revision++;
+  if (selection?.objectUrl) URL.revokeObjectURL(selection.objectUrl);
+  selection = null;
+  working = false;
+  el("analyze").disabled = true;
+  el("analyze").textContent = "Classify image";
+  el("preview").hidden = true;
+  el("preview").removeAttribute("src");
+  el("preview-empty").hidden = false;
+  el("source-name").textContent = "No image selected";
+  el("dims").textContent = "";
+  el("announce").textContent = "";
+  samples.forEach(button => button.setAttribute("aria-pressed", "false"));
+  waiting("Ready to classify", "Choose an image to begin.");
+  reportError("");
 }
 
-async function loadImage(url, name, sample = null, isObjectUrl = false) {
-  const revision = ++sequence;
-  let keepUrl = false;
-  loading = true;
-  errorKey = null;
-  busy = false;
-  render();
+async function selectImage(url, filename, sample, objectUrl = null) {
+  clearSelection();
+  const current = revision;
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
-    if (revision !== sequence) return;
-    if (image.naturalWidth * image.naturalHeight > 32_000_000) throw new Error("badPixels");
-    if (activeUrl) URL.revokeObjectURL(activeUrl);
-    activeUrl = isObjectUrl ? url : null;
-    keepUrl = isObjectUrl;
-    activeImage = image;
-    filename = name;
-    exampleIndex = sample;
-    result = null;
-    $("preview").src = image.src;
-    $("dims").textContent = image.naturalWidth + " × " + image.naturalHeight + " px";
-    $("announce").textContent = name;
-  } catch (ex) {
-    if (revision === sequence) errorKey = ex.message === "badPixels" ? "badPixels" : "badFile";
+    if (current !== revision) return;
+    if (image.naturalWidth * image.naturalHeight > 32_000_000) {
+      reportError("This image is larger than 32 megapixels. Crop or resize it and try again.");
+      return;
+    }
+    selection = { image, objectUrl };
+    el("preview").src = url;
+    el("preview").hidden = false;
+    el("preview-empty").hidden = true;
+    el("source-name").textContent = sample ? "X-SDD sample · " + filename : filename;
+    el("dims").textContent = image.naturalWidth + " × " + image.naturalHeight + " px";
+    el("analyze").disabled = false;
+    sample?.setAttribute("aria-pressed", "true");
+    waiting("Ready to classify", "Choose Classify image to see the model’s prediction and scores.");
+    el("announce").textContent = filename + " is ready.";
+  } catch {
+    if (current === revision) reportError("This image could not be opened. Try another JPG, PNG or WebP.");
   } finally {
-    if (isObjectUrl && !keepUrl) URL.revokeObjectURL(url);
-    if (revision === sequence) { loading = false; render(); }
+    if (objectUrl && selection?.objectUrl !== objectUrl) URL.revokeObjectURL(objectUrl);
   }
 }
 
 function chooseFile(file) {
   if (!file) return;
-  const types = ["image/jpeg", "image/png", "image/webp"];
-  if (!(types.includes(file.type.toLowerCase()) || (!file.type && /\.(jpg|jpeg|png|webp)$/i.test(file.name)))) {
-    errorKey = "badType"; render(); return;
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type.toLowerCase()) && (file.type || !/\.(jpe?g|png|webp)$/i.test(file.name))) {
+    clearSelection();
+    reportError("Choose a JPG, PNG or WebP image.");
+    return;
   }
-  if (file.size > 15_000_000) { errorKey = "badSize"; render(); return; }
-  loadImage(URL.createObjectURL(file), file.name, null, true);
+  if (file.size > 15_000_000) {
+    clearSelection();
+    reportError("Choose an image of 15 MB or less.");
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  selectImage(url, file.name, null, url);
 }
 
-function chooseSample(index) {
-  const name = ["4001.jpg", "1001.jpg"][index];
-  loadImage("./assets/" + name, name, index);
+function showResult(result) {
+  const scores = Object.entries(result.scores);
+  if (!Object.hasOwn(classNames, result.prediction) || scores.length !== Object.keys(classNames).length ||
+      !scores.every(([key, score]) => Object.hasOwn(classNames, key) && Number.isFinite(score) && score >= 0 && score <= 1)) {
+    throw new Error("Unexpected model output. Reload the page and try again.");
+  }
+  const percentage = score => (100 * score).toFixed(2) + "%";
+  const rows = scores.sort((a, b) => b[1] - a[1]).map(([key, score]) => {
+    const row = document.createElement("li");
+    row.className = "score-row";
+    const label = document.createElement("span");
+    label.textContent = classNames[key];
+    const track = document.createElement("span");
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("span");
+    fill.className = "fill";
+    fill.style.width = percentage(score);
+    track.append(fill);
+    const value = document.createElement("output");
+    value.textContent = percentage(score);
+    row.append(label, track, value);
+    return row;
+  });
+  el("scores").replaceChildren(...rows);
+  el("top-class").textContent = classNames[result.prediction];
+  el("top-score").textContent = percentage(result.scores[result.prediction]);
+  el("waiting").hidden = true;
+  el("results").hidden = false;
+  el("announce").textContent = "Top prediction: " + classNames[result.prediction] + ".";
 }
 
-async function run() {
-  if (!activeImage || loading || busy) return;
-  const revision = sequence;
-  busy = true; result = null; errorKey = null;
-  render();
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+async function classify() {
+  if (!selection || working) return;
+  const current = revision;
+  working = true;
+  el("analyze").disabled = true;
+  el("analyze").textContent = "Classifying…";
+  waiting("Classifying image…", "The model is processing the photo in your browser.");
+  reportError("");
   try {
-    const {predictImage} = await import("./inference.js");
-    const response = await predictImage(activeImage);
-    if (revision !== sequence) return;
-    if (!response || !Object.hasOwn(classes, response.prediction) ||
-        Object.keys(response.scores).length !== 6 ||
-        !Object.keys(classes).every(k => Number.isFinite(response.scores[k]) && response.scores[k] >= 0 && response.scores[k] <= 1)) {
-      throw new Error("Invalid inference result");
+    const result = await predictImage(selection.image);
+    if (current === revision) showResult(result);
+  } catch (error) {
+    if (current === revision) {
+      waiting("Analysis incomplete", "Choose Classify image to try again.");
+      reportError(error.message || "The model could not finish this analysis.");
     }
-    result = response;
-    $("announce").textContent = t("topLabel") + " · " + classes[result.prediction][language][0];
-  } catch (ex) {
-    if (revision === sequence) errorKey = "runError";
-    console.error("Image classification failed", ex);
   } finally {
-    if (revision === sequence) { busy = false; render(); }
+    if (current === revision) {
+      working = false;
+      el("analyze").disabled = false;
+      el("analyze").textContent = "Classify image";
+    }
   }
 }
 
-$("pick").addEventListener("click", () => $("file").click());
-$("file").addEventListener("change", e => { chooseFile(e.target.files[0]); e.target.value = ""; });
-$("analyze").addEventListener("click", run);
-$("zh").addEventListener("click", () => switchLanguage(0));
-$("en").addEventListener("click", () => switchLanguage(1));
-for (const sample of document.querySelectorAll("[data-sample]")) sample.addEventListener("click", () => chooseSample(Number(sample.dataset.sample)));
-for (const event of ["dragenter", "dragover"]) $("drop").addEventListener(event, e => { e.preventDefault(); $("drop").classList.add("drag"); });
-$("drop").addEventListener("dragleave", () => $("drop").classList.remove("drag"));
-$("drop").addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("drag"); chooseFile(e.dataTransfer.files[0]); });
-render();
-chooseSample(0);
+el("pick").addEventListener("click", () => el("file").click());
+el("file").addEventListener("change", event => {
+  chooseFile(event.target.files[0]);
+  event.target.value = "";
+});
+el("analyze").addEventListener("click", classify);
+for (const sample of samples) {
+  sample.addEventListener("click", () => selectImage(sample.querySelector("img").src, sample.dataset.name, sample));
+}
+for (const name of ["dragenter", "dragover"]) {
+  el("drop").addEventListener(name, event => {
+    event.preventDefault();
+    el("drop").classList.add("drag");
+  });
+}
+el("drop").addEventListener("dragleave", () => el("drop").classList.remove("drag"));
+el("drop").addEventListener("drop", event => {
+  event.preventDefault();
+  el("drop").classList.remove("drag");
+  chooseFile(event.dataTransfer.files[0]);
+});
+samples[0].click();

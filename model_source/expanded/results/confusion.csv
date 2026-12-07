@@ -1,0 +1,12 @@
+actual,crazing,inclusion,patches,pitted_surface,rolled-in_scale,scratches,finishing_roll_printing,iron_sheet_ash,oxide_scale_plate_system,oxide_scale_temperature_system,red_iron
+crazing,44,0,0,0,0,0,0,0,0,0,0
+inclusion,0,90,0,0,0,2,1,0,0,0,0
+patches,0,0,40,0,0,0,0,0,0,0,0
+pitted_surface,0,0,0,39,0,0,0,0,0,0,0
+rolled-in_scale,0,0,0,0,45,0,0,0,0,0,0
+scratches,0,2,0,0,0,61,1,0,0,0,0
+finishing_roll_printing,0,0,0,0,0,0,41,0,0,0,0
+iron_sheet_ash,0,2,0,0,0,0,0,20,3,0,0
+oxide_scale_plate_system,0,3,0,0,0,0,0,0,10,0,0
+oxide_scale_temperature_system,0,0,0,0,0,0,0,0,0,41,0
+red_iron,0,1,0,0,0,1,6,0,0,0,72

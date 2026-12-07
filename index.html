@@ -1,66 +1,58 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f3ec">
-  <meta name="description" content="Classify a close-up photograph of a steel surface using an on-device convolutional neural network.">
-  <title>Steel Vision · 钢材表面缺陷识别</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#7a003c">
+  <title>Steel Vision | Steel defect classifier</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="./" aria-label="Steel Vision"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Steel Vision</a>
-    <nav aria-label="Language"><button id="zh" lang="zh-CN" aria-pressed="true">中文</button><button id="en" lang="en" aria-pressed="false">EN</button></nav>
+  <header class="masthead"><div class="wrap masthead-inner">
+    <span class="wordmark">Steel Vision</span><span class="course">4AI3 course project</span>
   </div></header>
-  <main class="shell">
-    <div class="intro">
-      <div><h1 data-i="title">钢材表面缺陷识别</h1><p data-i="intro">上传一张钢材表面近照，让卷积神经网络识别图中的缺陷类型。</p></div>
-      <div class="device"><span class="signal" aria-hidden="true"></span><span data-i="local">在浏览器中运行</span></div>
-    </div>
+  <main class="wrap">
+    <h1>Steel defect classifier</h1>
+    <p class="intro">Upload a close-up of a steel strip or try a sample. The convolutional neural network classifies one visible defect into one of 11 categories.</p>
     <div class="workspace">
-      <section class="panel input-panel" aria-labelledby="input-title">
-        <div class="panel-head"><h2 id="input-title" data-i="input">输入图片</h2><button class="upload" id="pick" type="button"><span aria-hidden="true">↑</span><span data-i="upload">上传照片</span></button></div>
-        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
-        <div class="photo-stage" id="drop">
-          <div class="stage-grid"></div>
-          <div class="preview-frame"><img id="preview" alt="待分析的钢材表面照片"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
-          <span id="dims" class="dimensions"></span><span id="drag-hint" data-i="drop">松开以载入图片</span>
+      <section class="input-panel" aria-labelledby="input-title">
+        <div class="section-head"><h2 id="input-title">Input image</h2><button type="button" id="pick">Upload image</button></div>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div id="drop">
+          <div class="preview-frame"><img id="preview" alt="Selected steel surface close-up" hidden><span id="preview-empty">Drop an image here</span></div>
+          <div class="caption"><strong id="source-name">No image selected</strong><span id="dims"></span></div>
         </div>
-        <div class="photo-caption"><strong id="source-name"></strong><span data-i="formats">可拖入 JPG、PNG、WebP · 最大 15 MB</span></div>
-        <div class="example-row"><span data-i="samples">示例图片</span><button data-sample="0" class="sample"><img src="./assets/4001.jpg" alt=""><span data-i="sample1">照片 A</span></button><button data-sample="1" class="sample"><img src="./assets/1001.jpg" alt=""><span data-i="sample2">照片 B</span></button></div>
-        <button class="primary" type="button" id="analyze" disabled><span id="analyze-label" data-i="analyze">分析图片</span><span aria-hidden="true">↗</span></button>
-        <p role="alert" id="error" hidden></p>
+        <p class="hint">Drop a JPG, PNG or WebP up to 15 MB. Your photo stays in this browser.</p>
+        <h3>Sample images</h3>
+        <div class="sample-list">
+          <button type="button" class="sample" data-sample="0" data-name="4001.jpg" aria-pressed="false"><img src="./assets/4001.jpg" alt=""><span>Scratches</span></button>
+          <button type="button" class="sample" data-sample="1" data-name="6163.jpg" aria-pressed="false"><img src="./assets/6163.jpg" alt=""><span>Finishing roll imprint</span></button>
+        </div>
+        <button type="button" id="analyze" class="primary" disabled>Classify image</button>
+        <p id="error" role="alert" hidden></p>
       </section>
-      <section class="panel output-panel" aria-labelledby="output-title" aria-busy="false">
-        <div class="panel-head"><h2 id="output-title" data-i="output">识别结果</h2><span class="model-tag">CNN</span></div>
-        <div id="waiting">
-          <span class="scan-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
-          <h3 id="waiting-title" data-i="waiting">等待分析</h3><p id="waiting-desc" data-i="waitingDesc">选择照片后点击「分析图片」，查看模型对六种缺陷的评分。</p>
-        </div>
+      <section class="output-panel" aria-labelledby="output-title">
+        <h2 id="output-title">Prediction</h2>
+        <div id="waiting"><p id="waiting-title">Ready to classify</p><p id="waiting-desc">Choose Classify image to see the model’s prediction and scores.</p></div>
         <div id="results" hidden>
-          <div class="result-kicker" data-i="topLabel">模型首选类别</div>
-          <h3 id="top-class"></h3><p id="class-desc"></p>
-          <div class="score-heading" data-i="allScores">六类模型得分</div><ol id="scores"></ol>
+          <p class="top-label">Top prediction</p>
+          <div class="top-result"><h3 id="top-class"></h3><span id="top-score"></span></div>
+          <p class="score-hint">A higher score means the model favours that category more strongly.</p>
+          <h3 class="scores-title">All 11 model scores</h3>
+          <ol id="scores"></ol>
         </div>
+        <span id="announce" class="visually-hidden" role="status"></span>
       </section>
     </div>
-    <div class="notes">
-      <details><summary data-i="guide">如何拍摄和解读结果</summary><div class="detail-body">
-        <p data-i="guide1">尽量让单一缺陷占据画面主体，并保持对焦清晰。图库中的输入是钢带表面的局部近照。</p>
-        <p data-i="guide2">分类器会从六个已知类别中选择。高分表示模型偏向该类别；正常钢板、陌生缺陷和同时含多类缺陷的照片需要另行判断。</p>
-        <p data-i="guide3">在 X-SDD 留出的 27 张钢带划痕近照中，模型全部识别正确。在独立的 MVTec 金属螺母样本中，23 张带划痕的照片均未被识别为划痕，说明换一种工件仍可能漏判。</p>
-      </div></details>
-      <details><summary data-i="sources">模型、图片与隐私</summary><div class="detail-body">
-        <p data-i="privacy">照片只在当前浏览器内解码和分析。模型在本地读取像素，刷新页面便会清除本次选择。</p>
-        <p data-i="sourceCopy">模型使用 NEU 钢材缺陷图片和 X-SDD 的部分图片训练。两张示例照片取自 Feng、Gao 和 Luo 的 X-SDD 数据集，保留了原始文件。</p>
-        <div class="reference-links"><a href="https://faculty.neu.edu.cn/songkechen/zh_CN/zdylm/263270/list/index.htm">NEU</a><a href="https://www.mdpi.com/2073-8994/13/4/706">X-SDD</a><a href="./assets/CREDITS.txt" data-i="credits">图片来源与许可</a></div>
-      </div></details>
-    </div>
-    <footer><span>Steel Vision</span><span data-i="footer">4AI3 · 钢材表面视觉检测项目</span></footer>
-    <span id="announce" role="status" aria-live="polite" class="sr-only"></span>
+    <section class="notes" aria-label="Model information">
+      <details><summary>What can this model recognize?</summary>
+        <p>SteelCNN compares textures in a 96 × 96 grayscale image. Use a focused photo of a single defect filling the frame. It assigns a defect label to every image, including images of healthy steel. It cannot locate defects or verify that a part is safe.</p>
+        <p>On 525 held-out NEU and X-SDD steel-strip images, the model classified 503 correctly (95.81%). On 23 independent photos of scratched metal nuts, it identified scratches in 0 of 23. Results depend on the part and how it was photographed.</p>
+        <p>Supported classes: crazing, inclusion, patches, pitted surface, rolled-in scale, scratches, finishing roll imprint, iron sheet ash, plate-system oxide scale, temperature-system oxide scale and red iron scale.</p>
+      </details>
+    </section>
   </main>
+  <footer class="wrap"><span>4AI3 steel surface inspection project</span><nav aria-label="Project links"><a href="https://github.com/ChingChen414/steel-surface-vision#readme">Source &amp; local setup</a><a href="./assets/CREDITS.txt">Sample image credits</a></nav></footer>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

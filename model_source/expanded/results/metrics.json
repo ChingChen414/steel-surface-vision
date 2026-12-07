@@ -1,0 +1,114 @@
+{
+  "selected_epoch": 25,
+  "selected_scheme": "class_balanced",
+  "selected_validation_score": 0.9861623304230827,
+  "seed": 673,
+  "train_epochs_per_candidate": 30,
+  "device": "cuda",
+  "labels": [
+    "crazing",
+    "inclusion",
+    "patches",
+    "pitted_surface",
+    "rolled-in_scale",
+    "scratches",
+    "finishing_roll_printing",
+    "iron_sheet_ash",
+    "oxide_scale_plate_system",
+    "oxide_scale_temperature_system",
+    "red_iron"
+  ],
+  "checkpoint_sha256": "fb4d9095ca8f7086697e23bd8060ceb1886b2abb57b86a7bed5c935d14d35179",
+  "table": {
+    "all": {
+      "n": 525,
+      "expanded_correct": 503,
+      "website_correct": null
+    },
+    "NEU": {
+      "n": 250,
+      "expanded_correct": 248,
+      "website_correct": 249
+    },
+    "X-SDD_all": {
+      "n": 275,
+      "expanded_correct": 255,
+      "website_correct": null
+    },
+    "X-SDD_original_two": {
+      "n": 75,
+      "expanded_correct": 71,
+      "website_correct": 70
+    },
+    "five_new_classes": {
+      "n": 200,
+      "expanded_correct": 184,
+      "website_correct": null
+    },
+    "NEU/crazing": {
+      "n": 44,
+      "expanded_correct": 44,
+      "website_correct": 44
+    },
+    "NEU/inclusion": {
+      "n": 45,
+      "expanded_correct": 44,
+      "website_correct": 45
+    },
+    "NEU/patches": {
+      "n": 40,
+      "expanded_correct": 40,
+      "website_correct": 40
+    },
+    "NEU/pitted_surface": {
+      "n": 39,
+      "expanded_correct": 39,
+      "website_correct": 39
+    },
+    "NEU/rolled-in_scale": {
+      "n": 45,
+      "expanded_correct": 45,
+      "website_correct": 45
+    },
+    "NEU/scratches": {
+      "n": 37,
+      "expanded_correct": 36,
+      "website_correct": 36
+    },
+    "X-SDD/finishing_roll_printing": {
+      "n": 41,
+      "expanded_correct": 41,
+      "website_correct": null
+    },
+    "X-SDD/inclusion": {
+      "n": 48,
+      "expanded_correct": 46,
+      "website_correct": 43
+    },
+    "X-SDD/iron_sheet_ash": {
+      "n": 25,
+      "expanded_correct": 20,
+      "website_correct": null
+    },
+    "X-SDD/oxide_scale_plate_system": {
+      "n": 13,
+      "expanded_correct": 10,
+      "website_correct": null
+    },
+    "X-SDD/oxide_scale_temperature_system": {
+      "n": 41,
+      "expanded_correct": 41,
+      "website_correct": null
+    },
+    "X-SDD/red_iron": {
+      "n": 80,
+      "expanded_correct": 72,
+      "website_correct": null
+    },
+    "X-SDD/scratches": {
+      "n": 27,
+      "expanded_correct": 25,
+      "website_correct": 27
+    }
+  }
+}

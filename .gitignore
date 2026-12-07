@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+/model_source/data/
+/model_source/improved/data/
+/model_source/expanded/data/
